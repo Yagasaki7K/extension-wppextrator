@@ -23,7 +23,7 @@ WAExport is a Manifest V3 extension compatible with Chrome and Firefox. It reads
 ├── popup.html           # Extension popup UI
 ├── popup.js             # Popup logic and message dispatch
 ├── content.js           # Content script: DOM harvesting and export logic
-├── background.js        # Background service worker / scripts
+├── background.js        # Background service worker (empty)
 ├── icons/
 │   ├── icon-16.png
 │   ├── icon-48.png
@@ -93,9 +93,9 @@ The popup (`popup.js`) validates user input, checks that the active tab is Whats
 | Browser | Manifest V3      | Background         |
 | ------- | ---------------- | ------------------ |
 | Chrome  | Supported        | `service_worker`   |
-| Firefox | Supported (109+) | `scripts` fallback |
+| Firefox | Supported (109+) | `service_worker` |
 
-The `background` field includes both `service_worker` (Chrome) and `scripts` (Firefox) to ensure compatibility across browsers.
+The `background` field uses only `service_worker`, as required by Manifest V3 (`background.scripts` is Manifest V2-only and makes Chrome refuse to load the extension). `background.js` is currently empty, so no background functionality is lost.
 
 ## Limitations
 
