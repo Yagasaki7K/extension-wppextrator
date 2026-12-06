@@ -38,6 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // Envia as configurações para o content script
+        exportBtn.disabled = true;
         try {
             const response = await browser.tabs.sendMessage(tab.id, {
                 action: "startExport",
@@ -59,8 +60,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 alert("Erro ao iniciar a exportação: " + (response?.error || "Desconhecido"));
             }
         } catch (error) {
-            alert("Erro de comunicação com a página. Certifique-se de que o WhatsApp Web está carregado.");
-            console.error(error);
+            exportBtn.disabled = false;
+            // Se o popup fechar antes da confirmação, o canal encerra sem
+            // resposta — mas a exportação continua no content script.
+            if (!/message channel closed/i.test(error?.message || "")) {
+                alert("Erro de comunicação com a página. Certifique-se de que o WhatsApp Web está carregado.");
+                console.error(error);
+            }
         }
     });
 });

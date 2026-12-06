@@ -121,11 +121,28 @@ const startExport = async () => {
     return { success: true, count: messages.length };
 };
 
+let exportInProgress = false;
+
 browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
-    if (request.action === "startExport") {
-        startExport()
-            .then((response) => sendResponse(response))
-            .catch((error) => sendResponse({ success: false, error: error.message }));
-        return true;
+    if (request.action !== "startExport") {
+        return;
     }
+
+    if (exportInProgress) {
+        sendResponse({ success: false, error: "Já existe uma exportação em andamento." });
+        return;
+    }
+
+    exportInProgress = true;
+    // Confirma de imediato e roda a exportação em segundo plano.
+    // Segurar a resposta (return true) até o fim da coleta mantém o canal
+    // aberto por minutos; ao fechar o popup, o Chrome encerra o canal e
+    // o popup recebe "message channel closed before a response was received".
+    sendResponse({ success: true, started: true });
+
+    startExport()
+        .catch((error) => console.error("WAExport: erro na exportação:", error))
+        .finally(() => {
+            exportInProgress = false;
+        });
 });
