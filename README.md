@@ -93,9 +93,9 @@ The popup (`popup.js`) validates user input, checks that the active tab is Whats
 | Browser | Manifest V3      | Background         |
 | ------- | ---------------- | ------------------ |
 | Chrome  | Supported        | `service_worker`   |
-| Firefox | Supported (109+) | `service_worker` |
+| Firefox | Supported (109+) | `scripts` fallback |
 
-The `background` field uses only `service_worker`, as required by Manifest V3 (`background.scripts` is Manifest V2-only and makes Chrome refuse to load the extension). `background.js` is currently empty, so no background functionality is lost.
+The `background` field includes both `service_worker` (Chrome) and `scripts` (Firefox, where the service worker is disabled). Note: Chrome before 121 refuses a Manifest V3 extension that carries `background.scripts`; Chrome 121+ ignores it and uses the service worker.
 
 ## Limitations
 
